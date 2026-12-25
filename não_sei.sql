@@ -1,0 +1,1 @@
+UPDATE services SET duration_minutes=60 WHERE active=TRUE AND id>0;

@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Agendamento - Heloisa Beauty Studio</title>
+    <meta name="api-base-url" content="http://localhost:3000/api">
+    <link rel="icon" type="image/png" href="assets/logo-heloisa.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Inter:wght@400;500;600&family=Space+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0 }
+        :root {
+            --bg: #fdfdfd;
+            --card: #fff;
+            --ink: #111;
+            --mut: #626262;
+            --line: #e3e3e3;
+            --btn: #111;
+            --on: #fff;
+            --alt: #f5f5f5;
+            color-scheme: light
+        }
+        body { font: 14px/1.6 Inter, sans-serif; background: var(--bg); color: var(--ink) }
+        h1, h2, h3, .big { font-family: 'Space Grotesk', sans-serif; font-weight: 500; line-height: 1.2 }
+        h1 { font-size: clamp(28px, 4.5vw, 46px) }
+        h2 { font-size: 20px }
+        small, p { color: var(--mut) }
+        header, footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px max(20px, calc(50% - 540px));
+            border-bottom: 1px solid var(--line);
+            flex-wrap: wrap
+        }
+        header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 2 }
+        .logo img { width: 150px; height: 54px; object-fit: contain; display: block }
+        nav, .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+        nav { gap: 28px }
+        a { color: inherit; text-decoration: none }
+        button, .btn {
+            font: 500 13px Inter, sans-serif;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            padding: 9px 16px;
+            cursor: pointer;
+            display: inline-block
+        }
+        button.k, .btn.k, button[aria-pressed=true] { background: var(--btn); color: var(--on); border-color: var(--btn) }
+        button:disabled { opacity: .4; cursor: default }
+        input, select {
+            width: 100%;
+            height: 42px;
+            padding: 8px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            font: 14px Inter, sans-serif
+        }
+        label { display: grid; gap: 5px; font-size: 12px; font-weight: 600 }
+        :focus-visible { outline: 2px solid #888; outline-offset: 2px }
+        main { max-width: 1080px; min-height: calc(100vh - 112px); margin: 0 auto; padding: 40px 20px }
+        .book { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-top: 20px; align-items: start }
+        .box { border: 1px solid var(--line); background: var(--card); padding: 16px; margin-bottom: 12px }
+        .important { margin: 20px 0; border: 1px solid var(--ink); border-left: 5px solid var(--ink); background: var(--alt); padding: 16px }
+        .important h2 { margin-bottom: 8px }
+        .important p { margin: 8px 0 }
+        .important h3 { margin-top: 12px }
+        .important ul { margin-top: 6px; padding-left: 20px }
+        .important li + li { margin-top: 3px }
+        .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px }
+        .times { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-top: 12px }
+        .procedure-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 12px }
+        .procedure-option { display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 14px }
+        .procedure-option input { width: 18px; height: 18px; flex: 0 0 auto; margin: 2px 0 0 }
+        .summary-row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 8px 0 }
+        .procedure-prices { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5 }
+        .payments { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 }
+        .pix-payment { margin-top: 12px; padding: 12px; border: 1px solid var(--line); background: var(--alt) }
+        .pix-qr { display: block; width: min(100%, 280px); height: auto; margin: 12px auto; padding: 8px; border: 1px solid var(--line); background: #fff }
+        .pix-payment textarea { display: block; width: 100%; min-height: 78px; margin: 8px 0; padding: 8px; resize: vertical; font: 12px/1.5 monospace }
+        .aviso-cancelamento { margin-top: 12px; padding: 10px; border-left: 3px solid var(--ink); background: var(--alt); font-size: 12px }
+        .ajuda { margin-top: 12px; font-size: 12px }
+        .ajuda a { font-weight: 600; text-decoration: underline }
+        .status { min-height: 22px; margin-top: 10px; color: var(--ink) }
+        .confirmation { margin-top: 16px; border: 1px solid var(--line); background: #f5f5f5; padding: 16px }
+        .big { font-size: 20px }
+        [hidden] { display: none !important }
+        @media(max-width:760px) {
+            nav { display: none }
+            .book, .fields { grid-template-columns: 1fr }
+            main { padding-top: 28px }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a class="logo" href="Heloisa%20Beauty%20Studio.html" aria-label="Heloisa Beauty Studio">
+            <img src="assets/logo-heloisa.png" alt="Heloisa Beauty Studio">
+        </a>
+        <nav class="row" style="gap:28px">
+            <a href="Heloisa%20Beauty%20Studio.html">Início</a>
+            <a href="procedimentos.html">Procedimentos</a>
+            <a href="Heloisa%20Beauty%20Studio.html#studio">O Studio</a>
+            <a href="avaliacoes.html">Avaliações</a>
+            <a href="agendamento.html#form-agendamento" aria-current="page">Agendamento</a>
+            <a href="administracao.html" target="_blank" rel="noopener">Administração</a>
+        </nav>
+        <a class="btn k" href="#form-agendamento">Agendar horário</a>
+    </header>
+
+    <main>
+        <h1>Agendar horário</h1>
+        <p>Escolha o procedimento, a data e um horário disponível.</p>
+
+        <aside class="important" role="note" aria-labelledby="informacoes-importantes">
+            <h2 id="informacoes-importantes">Importante</h2>
+            <p><strong>Endereço do estúdio:</strong> Rua Noruega, 491, Jardim das Nações, Salto, São Paulo.</p>
+            <h3>Restrições para procedimentos de cílios</h3>
+            <ul>
+                <li>Cirurgia recente nos olhos</li>
+                <li>Fazendo tratamento de quimioterapia</li>
+                <li>Conjuntivite</li>
+                <li>Blefarite</li>
+                <li>Terçol</li>
+                <li>Grávida sem autorização do obstetra</li>
+            </ul>
+        </aside>
+
+        <form id="form-agendamento">
+            <div class="book">
+                <div>
+                    <section class="box">
+                        <h2>1. Procedimento</h2>
+                        <p style="margin-top:12px">Escolha até 2 procedimentos</p>
+                        <small>Escolha no máximo uma opção de cílios e uma de sobrancelhas.</small>
+                        <div id="procedimentos" class="procedure-options" role="group" aria-label="Escolha até dois procedimentos"></div>
+                        <small>Um procedimento leva 1h30; dois procedimentos ocupam 2h30.</small>
+                        <p class="procedure-prices" id="procedimento-precos" aria-live="polite">
+                            Selecione um procedimento para ver os valores.
+                        </p>
+                        <div class="aviso-cancelamento" id="aviso-cilios" role="alert" hidden>
+                            <p>Realize a manutenção entre 15 e 20 dias. Após o prazo de 20 dias, será cobrada uma nova aplicação.</p>
+                            <button class="k" id="confirmar-aviso-cilios" type="button" style="margin-top:8px">OK, estou ciente</button>
+                        </div>
+                        <p id="servicos-status" class="status" role="status"></p>
+                    </section>
+
+                    <section class="box">
+                        <h2>2. Tipo de atendimento</h2>
+                        <label for="modalidade" style="margin-top:12px">Escolha a opção desejada
+                            <select id="modalidade" required>
+                                <option value="application">Aplicação</option>
+                                <option value="maintenance_15_days">Manutenção 15 dias</option>
+                                <option value="maintenance_20_days">Manutenção 20 dias</option>
+                            </select>
+                        </label>
+                    </section>
+
+                    <section class="box">
+                        <h2>3. Data e horário</h2>
+                        <label for="data-agendamento" style="margin-top:12px">Escolha uma data
+                            <input id="data-agendamento" type="date" required>
+                        </label>
+                        <div class="times" id="horarios"></div>
+                        <p id="disponibilidade-status" class="status" role="status"></p>
+                    </section>
+
+                    <section class="box">
+                        <h2>4. Seus dados</h2>
+                        <div class="fields">
+                            <label for="nome">Nome completo
+                                <input id="nome" type="text" minlength="2" maxlength="160" autocomplete="name" required>
+                            </label>
+                            <label for="whatsapp">WhatsApp
+                                <input id="whatsapp" type="tel" placeholder="(11) 99999-9999" autocomplete="tel" required>
+                            </label>
+                        </div>
+                        <small>Seu WhatsApp fica visível somente para a administração.</small>
+                    </section>
+                </div>
+
+                <section class="box">
+                    <h2>Resumo da reserva</h2>
+                    <small>Heloisa Beauty Studio, Jardim das Nações</small>
+                    <div style="margin:12px 0">
+                        <div class="summary-row"><small>Procedimento</small><span id="res-procedimento">—</span></div>
+                        <div class="summary-row"><small>Tipo de atendimento</small><span id="res-modalidade">—</span></div>
+                        <div class="summary-row"><small>Prazo estimado</small><span id="res-duracao">—</span></div>
+                        <div class="summary-row"><small>Data e horário</small><span id="res-data">—</span></div>
+                        <div class="summary-row"><small>Valor selecionado</small><strong id="res-valor">—</strong></div>
+                    </div>
+                    <label>Como deseja confirmar o agendamento?</label>
+                    <div class="payments" id="pagamentos"></div>
+                    <p id="pagamento-info" style="font-size:12px"></p>
+                    <div class="pix-payment" id="pagamento-pix" hidden>
+                        <label for="chave-pix">Chave Pix
+                            <input id="chave-pix" type="text" value="44156060837" readonly>
+                        </label>
+                        <button type="button" id="copiar-chave-pix">Copiar chave Pix</button>
+                        <p id="chave-pix-status" role="status" aria-live="polite"></p>
+                        <p>Escaneie o QR code ou use o código Pix Copia e Cola abaixo.</p>
+                        <img class="pix-qr" src="assets/pix_helo.png" alt="QR code Pix do Heloisa Beauty Studio">
+                        <strong>Código do QR Pix (Copia e Cola)</strong>
+                        <textarea id="pix-copia-cola" aria-label="Código Pix Copia e Cola" readonly>00020126330014BR.GOV.BCB.PIX0111441560608375204000053039865802BR5922Heloisa Gaspar Pedroso6009SAO PAULO62140510d7HvSPpdlL63044783</textarea>
+                        <button type="button" id="copiar-pix">Copiar código Pix</button>
+                        <p id="pix-status" role="status" aria-live="polite"></p>
+                        <small>Após pagar o sinal, envie o comprovante pelo WhatsApp.</small>
+                    </div>
+                    <p class="aviso-cancelamento" role="note">
+                        <strong>Tolerância para atraso:</strong> 15 minutos.<br>
+                        <strong>Cancelamentos:</strong> avise com pelo menos 24 horas de antecedência.<br>
+                        <strong>Remarcações:</strong> solicite com pelo menos 24 horas de antecedência. Se a remarcação for solicitada com menos de 24 horas, o sinal não será reembolsado, pois o horário fica reservado.
+                    </p>
+                    <p class="ajuda">Ficou com dúvida? <a href="https://wa.me/5511972400415?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20os%20atendimentos%20do%20Heloisa%20Beauty%20Studio" target="_blank" rel="noopener noreferrer">Chame no WhatsApp</a> ou <a href="https://ig.me/m/he.beautystudio" target="_blank" rel="noopener noreferrer">mande uma DM no Instagram</a>.</p>
+                    <button class="k" id="confirmar" type="submit" style="width:100%;margin-top:12px">Confirmar agendamento</button>
+                    <p id="form-status" class="status" role="status"></p>
+                    <div id="confirmacao" class="confirmation" role="status" aria-live="polite" hidden>
+                        <h2>Agendamento solicitado</h2>
+                        <p>Após o atendimento, você poderá deixar sua avaliação informando o nome e o WhatsApp usados no agendamento.</p>
+                        <a class="btn" href="avaliacoes.html" style="margin-top:10px">Ir para avaliações</a>
+                        <a class="btn" id="confirmar-whatsapp" href="#" target="_blank" rel="noopener" hidden style="margin-top:10px">Abrir WhatsApp</a>
+                        <p id="comprovante-instrucao" hidden style="margin-top:10px">Anexe o comprovante na conversa do WhatsApp.</p>
+                        <a class="btn" id="enviar-comprovante-whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden style="margin-top:10px">Enviar comprovante pelo WhatsApp</a>
+                    </div>
+                </section>
+            </div>
+        </form>
+    </main>
+
+    <footer>
+        <span>HB · Cílios &amp; Sobrancelhas, Jardim das Nações, Salto</span>
+        <a href="https://ig.me/m/he.beautystudio" target="_blank" rel="noopener noreferrer">Enviar DM no Instagram</a>
+        <a href="https://wa.me/5511972400415?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20os%20atendimentos%20do%20Heloisa%20Beauty%20Studio" target="_blank" rel="noopener noreferrer">Dúvidas pelo WhatsApp</a>
+    </footer>
+
+    <script src="api.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+        const rotuloHorario = horario => `${Number(horario.split(':')[0])}:${horario.split(':')[1]}`;
+        const opcoesPagamento = [
+            ['Pagar no dia', 'Pagamento no dia do atendimento.'],
+            ['Sinal Pix', 'Use a chave Pix ou o código do QR Pix Copia e Cola abaixo para pagar o sinal.'],
+            ['WhatsApp', 'Abre o WhatsApp com a mensagem pronta.']
+        ];
+        const opcoesModalidade = [
+            { value: 'application', label: 'Aplicação', priceKey: 'price' },
+            { value: 'maintenance_15_days', label: 'Manutenção 15 dias', priceKey: 'maintenance_15_days_price' },
+            { value: 'maintenance_20_days', label: 'Manutenção 20 dias', priceKey: 'maintenance_20_days_price' }
+        ];
+        let servicos = [];
+        let horariosDisponiveis = new Set();
+        let dataDisponibilidade = '';
+        let dataSelecionada = '';
+        let horarioSelecionado = '';
+        let pagamentoSelecionado = 0;
+        let carregandoDisponibilidade = false;
+        let erroDisponibilidade = '';
+        let numeroRequisicao = 0;
+        let regraManutencaoCiliosConfirmada = false;
+
+        const formatoISO = data => data.getFullYear() + '-' + String(data.getMonth() + 1).padStart(2, '0') + '-' + String(data.getDate()).padStart(2, '0');
+        const formatarValor = valor => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+        function horarioFim(horario, quantidadeProcedimentos) {
+            const [hora, minuto] = horario.split(':').map(Number);
+            const duracao = quantidadeProcedimentos === 2 ? 150 : 90;
+            const fim = hora * 60 + minuto + duracao;
+            return rotuloHorario(`${String(Math.floor(fim / 60)).padStart(2, '0')}:${String(fim % 60).padStart(2, '0')}`);
+        }
+
+        function servicosSelecionados() {
+            const ids = new Set([...$('procedimentos').querySelectorAll('input:checked')].map(input => Number(input.value)));
+            return servicos.filter(servico => ids.has(Number(servico.id)));
+        }
+
+        function atualizarResumo() {
+            const selecionados = servicosSelecionados();
+            const servico = selecionados[0];
+            const modalidade = opcoesModalidade.find(opcao => opcao.value === $('modalidade').value);
+            const nomeModalidade = selecionados.length > 1
+                ? 'Aplicação combinada'
+                : modalidade && modalidade.value === 'application' && servico && servico.category !== 'Cílios'
+                ? 'Procedimento'
+                : modalidade ? modalidade.label : '—';
+            const precos = selecionados.map(item => `${item.name}: ${formatarValor(Number(item.price))}`);
+            if (selecionados.length === 1 && servico && Number(servico.maintenance_15_days_price) > 0) {
+                precos.push(`Manutenção 15 dias: ${formatarValor(Number(servico.maintenance_15_days_price))}`);
+            }
+            if (selecionados.length === 1 && servico && Number(servico.maintenance_20_days_price) > 0) {
+                precos.push(`Manutenção 20 dias: ${formatarValor(Number(servico.maintenance_20_days_price))}`);
+            }
+            const precoTotal = selecionados.reduce((total, item) => {
+                const priceKey = selecionados.length > 1 ? 'price' : modalidade ? modalidade.priceKey : 'price';
+                return total + Number(item[priceKey]);
+            }, 0);
+            if (selecionados.length > 1) precos.push(`Total: ${formatarValor(precoTotal)}`);
+            $('procedimento-precos').textContent = selecionados.length
+                ? precos.join(' · ')
+                : 'Selecione um procedimento para ver os valores.';
+            $('res-procedimento').textContent = selecionados.length
+                ? selecionados.map(item => item.name).join(' + ')
+                : '—';
+            $('res-modalidade').textContent = nomeModalidade;
+            $('res-duracao').textContent = selecionados.length === 1
+                ? '1h30'
+                : selecionados.length === 2 ? '2h30' : '—';
+            $('res-valor').textContent = selecionados.length && modalidade
+                ? formatarValor(precoTotal)
+                : '—';
+
+            if (!dataSelecionada) {
+                $('res-data').textContent = '—';
+            } else {
+                const data = new Date(dataSelecionada + 'T12:00:00');
+                const textoData = data.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+                const horaFim = horarioSelecionado && selecionados.length
+                    ? ` (até ${horarioFim(horarioSelecionado, selecionados.length)})`
+                    : '';
+                $('res-data').textContent = textoData
+                    + (horarioSelecionado ? ` às ${rotuloHorario(horarioSelecionado)}${horaFim}` : '');
+            }
+            $('pagamento-info').textContent = opcoesPagamento[pagamentoSelecionado][1];
+            $('pagamento-pix').hidden = pagamentoSelecionado !== 1;
+        }
+
+        async function copiarTextoPix(campoId, statusId) {
+            const campo = $(campoId);
+            try {
+                await navigator.clipboard.writeText(campo.value.trim());
+                $(statusId).textContent = 'Copiado.';
+            } catch {
+                campo.focus();
+                campo.select();
+                const copiado = document.execCommand('copy');
+                $(statusId).textContent = copiado
+                    ? 'Copiado.'
+                    : 'Cópia automática indisponível. O conteúdo está selecionado para copiar manualmente.';
+            }
+        }
+
+        function atualizarOpcoesModalidade() {
+            const selecionados = servicosSelecionados();
+            const servico = selecionados[0];
+            const seletor = $('modalidade');
+            const modalidades = selecionados.length > 1
+                ? opcoesModalidade.filter(opcao => opcao.value === 'application')
+                : servico
+                    ? opcoesModalidade.filter(opcao => opcao.value === 'application' || Number(servico[opcao.priceKey]) > 0)
+                : opcoesModalidade;
+            const selecionada = modalidades.some(opcao => opcao.value === seletor.value)
+                ? seletor.value
+                : 'application';
+            seletor.replaceChildren(...modalidades.map(opcao => {
+                const nome = selecionados.length > 1
+                    ? 'Aplicação para os dois procedimentos'
+                    : opcao.value === 'application' && servico && servico.category !== 'Cílios'
+                    ? 'Procedimento'
+                    : opcao.label;
+                const total = selecionados.reduce((valor, item) => valor + Number(item[opcao.priceKey]), 0);
+                const texto = selecionados.length
+                    ? `${nome} · ${formatarValor(total)}`
+                    : nome;
+                return new Option(texto, opcao.value);
+            }));
+            seletor.value = selecionada;
+            const possuiCilios = selecionados.some(item => item.category === 'Cílios');
+            if (!possuiCilios) regraManutencaoCiliosConfirmada = false;
+            $('aviso-cilios').hidden = !possuiCilios || regraManutencaoCiliosConfirmada;
+            atualizarResumo();
+        }
+
+        function renderizarPagamentos() {
+            const grupo = $('pagamentos');
+            grupo.replaceChildren();
+            opcoesPagamento.forEach(([rotulo], indice) => {
+                const botao = document.createElement('button');
+                botao.type = 'button';
+                botao.textContent = rotulo;
+                botao.setAttribute('aria-pressed', String(indice === pagamentoSelecionado));
+                botao.onclick = () => {
+                    pagamentoSelecionado = indice;
+                    renderizarPagamentos();
+                    atualizarResumo();
+                };
+                grupo.append(botao);
+            });
+        }
+
+        function renderizarHorarios() {
+            const grupo = $('horarios');
+            grupo.replaceChildren();
+            if (carregandoDisponibilidade) {
+                $('disponibilidade-status').textContent = 'Consultando horários disponíveis…';
+                return;
+            }
+            if (erroDisponibilidade) {
+                $('disponibilidade-status').textContent = `Não foi possível consultar os horários: ${erroDisponibilidade}`;
+                return;
+            }
+            [...horariosDisponiveis].forEach(horario => {
+                const botao = document.createElement('button');
+                botao.type = 'button';
+                botao.textContent = rotuloHorario(horario);
+                botao.setAttribute('aria-pressed', String(horario === horarioSelecionado));
+                botao.onclick = () => {
+                    horarioSelecionado = horario;
+                    renderizarHorarios();
+                    atualizarResumo();
+                };
+                grupo.append(botao);
+            });
+            $('disponibilidade-status').textContent = dataDisponibilidade && !horariosDisponiveis.size
+                ? 'Não há horários disponíveis para a duração escolhida.'
+                : '';
+        }
+
+        async function carregarDisponibilidade(data) {
+            const requisicao = ++numeroRequisicao;
+            carregandoDisponibilidade = true;
+            erroDisponibilidade = '';
+            dataDisponibilidade = '';
+            horariosDisponiveis = new Set();
+            horarioSelecionado = '';
+            renderizarHorarios();
+            atualizarResumo();
+            try {
+                const procedureCount = Math.max(1, servicosSelecionados().length);
+                const resultado = await window.apiRequest(
+                    'appointments/availability?date=' + encodeURIComponent(data) + '&procedureCount=' + procedureCount
+                );
+                if (requisicao !== numeroRequisicao) return;
+                dataDisponibilidade = data;
+                horariosDisponiveis = new Set(resultado.available);
+                horarioSelecionado = resultado.available[0] || '';
+            } catch (error) {
+                if (requisicao === numeroRequisicao) erroDisponibilidade = error.message;
+            } finally {
+                if (requisicao === numeroRequisicao) {
+                    carregandoDisponibilidade = false;
+                    renderizarHorarios();
+                    atualizarResumo();
+                }
+            }
+        }
+
+        async function carregarServicos() {
+            servicos = await window.apiRequest('services');
+            const grupo = $('procedimentos');
+            const idPreferido = new URLSearchParams(location.search).get('serviceId');
+            grupo.replaceChildren();
+            servicos.forEach(servico => {
+                const label = document.createElement('label');
+                label.className = 'procedure-option';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = String(servico.id);
+                checkbox.checked = String(servico.id) === idPreferido;
+                const nome = document.createElement('span');
+                nome.textContent = `${servico.name} · ${formatarValor(Number(servico.price))}`;
+                label.append(checkbox, nome);
+                grupo.append(label);
+            });
+            $('servicos-status').textContent = '';
+            atualizarLimiteProcedimentos();
+            atualizarOpcoesModalidade();
+            if (dataSelecionada) await carregarDisponibilidade(dataSelecionada);
+        }
+
+        function atualizarLimiteProcedimentos() {
+            const selecionados = servicosSelecionados();
+            const quantidadeSelecionada = selecionados.length;
+            const categoriasSelecionadas = new Set(selecionados.map(servico => servico.category));
+            $('procedimentos').querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                const servico = servicos.find(item => Number(item.id) === Number(checkbox.value));
+                const categoriaJaSelecionada = categoriasSelecionadas.has(servico.category) && !checkbox.checked;
+                checkbox.disabled = !checkbox.checked && (quantidadeSelecionada >= 2 || categoriaJaSelecionada);
+            });
+        }
+
+        $('procedimentos').onchange = evento => {
+            if (!evento.target.matches('input[type="checkbox"]')) return;
+            const selecionados = servicosSelecionados();
+            if (selecionados.length > 2) {
+                evento.target.checked = false;
+                $('servicos-status').textContent = 'Você pode escolher no máximo dois procedimentos.';
+            } else if (new Set(selecionados.map(servico => servico.category)).size < selecionados.length) {
+                evento.target.checked = false;
+                $('servicos-status').textContent = 'Não combine duas opções da mesma categoria; escolha no máximo uma de cílios e uma de sobrancelhas.';
+            } else {
+                $('servicos-status').textContent = '';
+            }
+            regraManutencaoCiliosConfirmada = false;
+            atualizarLimiteProcedimentos();
+            atualizarOpcoesModalidade();
+            if (dataSelecionada) carregarDisponibilidade(dataSelecionada);
+        };
+        $('copiar-chave-pix').onclick = () => copiarTextoPix('chave-pix', 'chave-pix-status');
+        $('copiar-pix').onclick = () => copiarTextoPix('pix-copia-cola', 'pix-status');
+        $('confirmar-aviso-cilios').onclick = () => {
+            regraManutencaoCiliosConfirmada = true;
+            $('aviso-cilios').hidden = true;
+            $('form-status').textContent = '';
+        };
+        $('modalidade').onchange = atualizarResumo;
+        $('data-agendamento').onchange = async () => {
+            if (!$('data-agendamento').value) return;
+            dataSelecionada = $('data-agendamento').value;
+            await carregarDisponibilidade(dataSelecionada);
+        };
+        $('form-agendamento').onsubmit = async evento => {
+            evento.preventDefault();
+            const nome = $('nome').value.trim();
+            const telefone = $('whatsapp').value.replace(/\D/g, '');
+            const selecionados = servicosSelecionados();
+            const modalidade = opcoesModalidade.find(opcao => opcao.value === $('modalidade').value);
+            if (selecionados.some(servico => servico.category === 'Cílios') && !regraManutencaoCiliosConfirmada) {
+                $('form-status').textContent = 'Confirme a orientação sobre a manutenção dos cílios para continuar.';
+                $('confirmar-aviso-cilios').focus();
+                return;
+            }
+            if (!selecionados.length || !modalidade || !horarioSelecionado || dataDisponibilidade !== dataSelecionada
+                || !horariosDisponiveis.has(horarioSelecionado)) {
+                $('form-status').textContent = 'Selecione até dois procedimentos, uma data e um horário disponível.';
+                return;
+            }
+            if (telefone.length < 10 || telefone.length > 13) {
+                $('form-status').textContent = 'Informe um WhatsApp válido com DDD.';
+                $('whatsapp').focus();
+                return;
+            }
+
+            const dataAgendada = dataSelecionada;
+            const horaAgendada = horarioSelecionado;
+            const textoData = new Date(dataAgendada + 'T12:00:00')
+                .toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+            const nomesServicos = selecionados.map(servico => servico.name).join(' e ');
+            const mensagemWhatsApp = `Olá! Sou ${nome}. Quero agendar ${modalidade.label} de ${nomesServicos} em ${textoData} às ${rotuloHorario(horaAgendada)}.`;
+            const mensagemComprovante = `Olá! Sou ${nome}. Paguei o sinal via Pix do agendamento de ${modalidade.label} de ${nomesServicos} em ${textoData} às ${rotuloHorario(horaAgendada)}. Estou enviando o comprovante.`;
+            $('confirmar').disabled = true;
+            $('form-status').textContent = '';
+            $('confirmar-whatsapp').hidden = true;
+            $('comprovante-instrucao').hidden = true;
+            $('enviar-comprovante-whatsapp').hidden = true;
+            try {
+                await window.apiRequest('appointments', {
+                    method: 'POST',
+                    body: {
+                        name: nome,
+                        phone: telefone,
+                        serviceIds: selecionados.map(servico => Number(servico.id)),
+                        appointmentType: modalidade.value,
+                        date: dataAgendada,
+                        time: horaAgendada
+                    }
+                });
+                $('whatsapp').value = '';
+                $('confirmacao').hidden = false;
+                if (pagamentoSelecionado === 2) {
+                    const link = $('confirmar-whatsapp');
+                    link.href = 'https://wa.me/5511972400415?text=' + encodeURIComponent(mensagemWhatsApp);
+                    link.hidden = false;
+                } else if (pagamentoSelecionado === 1) {
+                    const link = $('enviar-comprovante-whatsapp');
+                    link.href = 'https://wa.me/5511972400415?text=' + encodeURIComponent(mensagemComprovante);
+                    link.hidden = false;
+                    $('comprovante-instrucao').hidden = false;
+                }
+                $('confirmacao').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                await carregarDisponibilidade(dataAgendada);
+            } catch (error) {
+                if (error.status === 409) {
+                    $('form-status').textContent = 'Alguém acabou de reservar esse horário. Escolha outro.';
+                    await carregarDisponibilidade(dataAgendada);
+                } else {
+                    $('form-status').textContent = 'Não foi possível registrar o agendamento: ' + error.message;
+                }
+            } finally {
+                $('confirmar').disabled = false;
+            }
+        };
+
+        const hoje = new Date();
+        const limite = new Date();
+        limite.setDate(limite.getDate() + 365);
+        $('data-agendamento').min = formatoISO(hoje);
+        $('data-agendamento').max = formatoISO(limite);
+        const amanha = new Date();
+        amanha.setDate(amanha.getDate() + 1);
+        dataSelecionada = formatoISO(amanha);
+        $('data-agendamento').value = dataSelecionada;
+        renderizarPagamentos();
+        atualizarResumo();
+        carregarServicos().catch(error => {
+            $('servicos-status').textContent = `Não foi possível carregar os procedimentos: ${error.message}`;
+        });
+        carregarDisponibilidade(dataSelecionada);
+    </script>
+</body>
+
+</html>

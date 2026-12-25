@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Heloisa Beauty Studio</title>
+    <meta name="api-base-url" content="http://localhost:3000/api">
+    <link rel="icon" type="image/png" href="assets/logo-heloisa.png">
+    <meta name="claude:search"
+        content="Site de um estúdio de cílios e sobrancelhas, com menu de procedimentos e agendamento de horário. Visual claro e minimalista em preto, branco e cinza.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Inter:wght@400;500;600&family=Space+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+
+        :root {
+            --bg: #fdfdfd;
+            --card: #fff;
+            --ink: #111;
+            --mut: #626262;
+            --line: #e3e3e3;
+            --btn: #111;
+            --on: #fff;
+            --alt: #f5f5f5;
+            color-scheme: light;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom)
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font: 14px/1.6 Inter, sans-serif;
+            background: var(--bg);
+            color: var(--ink)
+        }
+
+        h1,
+        h2,
+        h3,
+        .big {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            line-height: 1.2
+        }
+
+        h1 {
+            font-size: clamp(28px, 4.5vw, 46px)
+        }
+
+        h2 {
+            font-size: clamp(22px, 3vw, 30px)
+        }
+
+        h3 {
+            font-size: 16px
+        }
+
+        small,
+        p {
+            color: var(--mut)
+        }
+
+        .mono,
+        .p {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        section,
+        header,
+        footer {
+            padding: 48px max(20px, calc(50% - 540px));
+            border-bottom: 1px solid var(--line)
+        }
+
+        header,
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-top: 14px;
+            padding-bottom: 14px;
+            flex-wrap: wrap
+        }
+
+        header {
+            position: sticky;
+            top: env(safe-area-inset-top, 0px);
+            background: var(--bg);
+            z-index: 2
+        }
+
+        .logo {
+            font: 18px/1 'Space Grotesk';
+            text-align: center
+        }
+
+        .logo img {
+            width: 150px;
+            height: 54px;
+            object-fit: contain
+        }
+
+        .logo small {
+            display: block;
+            font-size: 9px;
+            letter-spacing: 3px
+        }
+
+        button,
+        .btn {
+            font: 500 13px Inter, sans-serif;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            padding: 9px 16px;
+            cursor: pointer;
+            display: inline-block
+        }
+
+        .btn.k,
+        button.k,
+        button[aria-pressed=true] {
+            background: var(--btn);
+            color: var(--on);
+            border-color: var(--btn)
+        }
+
+        button:disabled {
+            opacity: .35;
+            cursor: default
+        }
+
+        :focus-visible {
+            outline: 2px solid #888;
+            outline-offset: 2px
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            align-items: center
+        }
+
+        img {
+            width: 100%;
+            display: block;
+            object-fit: cover
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .stats {
+            display: flex;
+            gap: 32px;
+            border-top: 1px solid var(--line);
+            margin-top: 28px;
+            padding-top: 16px;
+            flex-wrap: wrap
+        }
+
+        .big {
+            font-size: 20px
+        }
+
+        .white {
+            background: var(--card)
+        }
+
+        .tabs {
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid var(--line);
+            margin: 18px 0
+        }
+
+        .tabs button {
+            border: 0;
+            background: none;
+            color: var(--ink);
+            padding: 8px 0;
+            border-bottom: 2px solid transparent
+        }
+
+        .tabs button[aria-pressed=true] {
+            border-bottom-color: var(--ink)
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px
+        }
+
+        .box {
+            border: 1px solid var(--line);
+            background: var(--card);
+            padding: 16px
+        }
+
+        .sp {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center
+        }
+
+        .book {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+            align-items: start
+        }
+
+        .book .box {
+            margin-bottom: 12px
+        }
+
+        .aviso-cancelamento {
+            margin-top: 12px;
+            padding: 10px;
+            border-left: 3px solid var(--ink);
+            background: var(--alt);
+            font-size: 12px
+        }
+
+        .g {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 8px;
+            margin-top: 10px
+        }
+
+        .g2 {
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr))
+        }
+
+        input {
+            width: 100%;
+            font: 14px Inter;
+            padding: 9px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink)
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .alt {
+            background: var(--alt)
+        }
+
+        #msg {
+            margin-top: 10px;
+            color: var(--ink)
+        }
+
+        @media(max-width:760px) {
+
+            .two,
+            .book {
+                grid-template-columns: 1fr
+            }
+
+            .hero img {
+                order: -1;
+                aspect-ratio: 3/2
+            }
+
+            nav {
+                display: none
+            }
+
+            section {
+                padding-top: 32px;
+                padding-bottom: 32px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header><a class="logo" href="Heloisa%20Beauty%20Studio.html" aria-label="Heloisa Beauty Studio"><img src="assets/logo-heloisa.png"
+                alt="Heloisa Beauty Studio"></a>
+        <nav class="row" style="gap:28px"><a href="Heloisa%20Beauty%20Studio.html" aria-current="page">Início</a><a
+                href="procedimentos.html">Procedimentos</a><a href="Heloisa%20Beauty%20Studio.html#studio">O Studio</a><a
+                href="avaliacoes.html">Avaliações</a><a href="agendamento.html">Agendamento</a><a href="administracao.html"
+                target="_blank" rel="noopener">Administração</a></nav><a class="btn k"
+                href="agendamento.html">Agendar horário</a>
+    </header>
+    <section class="two hero">
+        <div>
+            <p class="mono">Segunda a domingo, 09h às 23h</p>
+            <h1 style="margin:12px 0">Cílios e sobrancelhas com precisão editorial.</h1>
+            <p>Atendimento individualizado no Jardim das Nações, em Salto. Escolha o seu procedimento e horário. O pagamento pode ser feito no dia do atendimento; se preferir, confirme pelo WhatsApp ou com sinal via Pix.</p>
+            <div class="row" style="margin-top:20px"><a class="btn k" href="agendamento.html">Agendar horário</a><a class="btn"
+                    href="procedimentos.html">Ver procedimentos</a><a class="btn" href="https://ig.me/m/he.beautystudio"
+                    target="_blank" rel="noopener noreferrer">Enviar DM no Instagram</a><a class="btn"
+                    href="https://wa.me/5511972400415?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20os%20atendimentos%20do%20Heloisa%20Beauty%20Studio"
+                    target="_blank" rel="noopener noreferrer">Dúvidas pelo WhatsApp</a></div>
+            <div class="stats">
+                <div>
+                    <div class="big">100%</div><small>Mapeamento sob medida</small>
+                </div>
+            </div>
+        </div><img src="assets/foto-sobrancelhas.png" alt="Profissional realizando design de sobrancelhas">
+    </section>
+    <section id="studio" class="two">
+        <div class="row" style="flex-wrap:nowrap"><img style="width:50%" src="assets/foto-terceira.png" alt="Resultado de henna simples nas sobrancelhas"><img style="width:50%" src="assets/foto-segunda.png" alt="Detalhes de materiais e instrumentos do studio"></div>
+        <div>
+            <h2>Um espaço calmo, pensado para você descansar enquanto cuida do olhar.</h2>
+            <p style="margin:14px 0">Juntas, definiremos o modelo ideal, sempre respeitando suas preferências pessoais.
+                Enfatizamos que a sua saúde ocular é a nossa prioridade.</p>
+            <div class="row" style="gap:28px;border-top:1px solid var(--line);padding-top:12px">
+                <div><b>Rua Noruega, 491</b><br><small>Jardim das Nações · Salto, São Paulo</small></div>
+                <div><b>Biossegurança</b><br><small>Pinças esterilizadas em autoclave</small></div>
+            </div>
+        </div>
+    </section>
+    <section id="agendar" class="alt">
+        <h2>Agendamento</h2>
+        <p>Escolha o procedimento, consulte os horários e confirme sua reserva na página exclusiva de agendamento.</p>
+        <a class="btn k" href="agendamento.html">Abrir página de agendamento</a>
+    </section>
+    <footer><span>HB · Cílios &amp; Sobrancelhas, Jardim das Nações, Salto</span><a
+            class="mono" href="https://ig.me/m/he.beautystudio" target="_blank" rel="noopener noreferrer">Enviar DM no Instagram</a><a
+            class="mono" href="https://wa.me/5511972400415?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20os%20atendimentos%20do%20Heloisa%20Beauty%20Studio"
+            target="_blank" rel="noopener noreferrer">Dúvidas pelo WhatsApp</a></footer>
+</body>
+
+</html>

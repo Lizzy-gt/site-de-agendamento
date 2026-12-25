@@ -1,0 +1,4 @@
+SHOW VARIABLES LIKE 'datadir';
+SHOW VARIABLES LIKE 'ssl_ca';
+SHOW VARIABLES LIKE 'ssl_cert';
+SHOW VARIABLES LIKE 'ssl_key';

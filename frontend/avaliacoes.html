@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Avaliações - Heloisa Beauty Studio</title>
+    <meta name="api-base-url" content="http://localhost:3000/api">
+    <link rel="icon" type="image/png" href="assets/logo-heloisa.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Inter:wght@400;500;600&family=Space+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0 }
+        :root {
+            --bg: #fdfdfd;
+            --card: #fff;
+            --ink: #111;
+            --mut: #626262;
+            --line: #e3e3e3;
+            --btn: #111;
+            --on: #fff;
+            --alt: #f5f5f5;
+            color-scheme: light
+        }
+        body { font: 14px/1.6 Inter, sans-serif; background: var(--bg); color: var(--ink) }
+        h1, h2, .big { font-family: 'Space Grotesk', sans-serif; font-weight: 500; line-height: 1.2 }
+        h1 { font-size: clamp(28px, 4.5vw, 46px) }
+        small, p { color: var(--mut) }
+        .logo img { width: 150px; height: 54px; object-fit: contain; display: block }
+        header, footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px max(20px, calc(50% - 540px));
+            border-bottom: 1px solid var(--line);
+            flex-wrap: wrap
+        }
+        header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 2 }
+        nav, .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+        nav { gap: 28px }
+        a { color: inherit; text-decoration: none }
+        button, .btn {
+            font: 500 13px Inter, sans-serif;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            padding: 9px 16px;
+            cursor: pointer;
+            display: inline-block
+        }
+        input, textarea {
+            width: 100%;
+            font: 14px Inter, sans-serif;
+            padding: 9px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink)
+        }
+        label { display: grid; gap: 5px; font-size: 12px; font-weight: 600 }
+        textarea { resize: vertical }
+        .btn.k, button[aria-pressed=true] { background: var(--btn); color: var(--on); border-color: var(--btn) }
+        button:disabled { opacity: .5; cursor: default }
+        :focus-visible { outline: 2px solid #888; outline-offset: 2px }
+        main { max-width: 1080px; min-height: calc(100vh - 112px); margin: 0 auto; padding: 48px 20px }
+        .avaliacoes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px }
+        .box { border: 1px solid var(--line); background: var(--card); padding: 20px }
+        .big { font-size: 32px }
+        .review-form { display: grid; gap: 12px }
+        .estrelas { display: flex; gap: 6px; margin-top: 12px }
+        .estrela {
+            border: 0;
+            background: transparent;
+            color: var(--mut);
+            font-size: 32px;
+            line-height: 1;
+            padding: 2px
+        }
+        .estrela[aria-pressed=true] { color: var(--ink) }
+        .review-list { display: grid; gap: 12px; margin-top: 16px }
+        .review-item { border-top: 1px solid var(--line); padding-top: 12px }
+        .review-header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+        .review-rating { color: var(--ink); letter-spacing: 2px }
+        .review-comment { margin-top: 8px; white-space: pre-wrap }
+        .review-photo { display: block; max-width: 100%; max-height: 420px; object-fit: contain; margin-top: 10px }
+        #avaliacao-msg, #reviews-message { margin-top: 8px }
+        @media(max-width:760px) {
+            nav { display: none }
+            main { padding-top: 32px }
+            .avaliacoes { grid-template-columns: 1fr }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a class="logo" href="Heloisa%20Beauty%20Studio.html" aria-label="Heloisa Beauty Studio">
+            <img src="assets/logo-heloisa.png" alt="Heloisa Beauty Studio">
+        </a>
+        <nav class="row" style="gap:28px">
+            <a href="Heloisa%20Beauty%20Studio.html">Início</a>
+            <a href="procedimentos.html">Procedimentos</a>
+            <a href="Heloisa%20Beauty%20Studio.html#studio">O Studio</a>
+            <a href="avaliacoes.html" aria-current="page">Avaliações</a>
+            <a href="agendamento.html">Agendamento</a>
+            <a href="administracao.html" target="_blank" rel="noopener">Administração</a>
+        </nav>
+        <a class="btn k" href="agendamento.html">Agendar horário</a>
+    </header>
+
+    <main>
+        <h1>Avaliações das clientes</h1>
+        <p>Leia os comentários ou envie sua avaliação. Ela será exibida após aprovação pelo studio.</p>
+        <div class="avaliacoes">
+            <div class="box">
+                <div class="big" id="media-avaliacao">—</div>
+                <small id="total-avaliacao">Carregando avaliações…</small>
+            </div>
+            <form class="box review-form" id="review-form">
+                <h2>Sua avaliação</h2>
+                <p>Envie sua avaliação para análise do studio. Não é necessário ter um agendamento.</p>
+                <label for="review-name">Nome completo
+                    <input id="review-name" type="text" autocomplete="name" minlength="2" maxlength="160" required>
+                </label>
+                <label>Sua nota</label>
+                <div class="estrelas" aria-label="Escolha de 1 a 5 estrelas">
+                    <button class="estrela" type="button" data-nota="1" aria-label="1 estrela" aria-pressed="false">★</button>
+                    <button class="estrela" type="button" data-nota="2" aria-label="2 estrelas" aria-pressed="false">★</button>
+                    <button class="estrela" type="button" data-nota="3" aria-label="3 estrelas" aria-pressed="false">★</button>
+                    <button class="estrela" type="button" data-nota="4" aria-label="4 estrelas" aria-pressed="false">★</button>
+                    <button class="estrela" type="button" data-nota="5" aria-label="5 estrelas" aria-pressed="false">★</button>
+                </div>
+                <label for="comment">Comentário
+                    <textarea id="comment" rows="4" maxlength="2000" required></textarea>
+                </label>
+                <label for="review-photo">Foto (opcional)
+                    <input id="review-photo" type="file" accept="image/jpeg,image/png,image/webp">
+                </label>
+                <small>JPG, PNG ou WebP · máximo 5 MB.</small>
+                <img id="review-photo-preview" class="review-photo" alt="Prévia da foto selecionada" hidden>
+                <button class="btn k" id="enviar-avaliacao" type="submit">Enviar avaliação</button>
+                <p id="avaliacao-msg" role="status">Escolha uma nota e escreva seu comentário.</p>
+            </form>
+        </div>
+        <section class="box" style="margin-top:20px">
+            <h2>Comentários das clientes</h2>
+            <p id="reviews-message" role="status"></p>
+            <div class="review-list" id="review-list"></div>
+        </section>
+    </main>
+
+    <footer>
+        <span>HB · Cílios &amp; Sobrancelhas, Jardim das Nações, Salto</span>
+        <a href="https://ig.me/m/he.beautystudio" target="_blank" rel="noopener noreferrer">Enviar DM no Instagram</a>
+        <a href="https://wa.me/5511972400415?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20os%20atendimentos%20do%20Heloisa%20Beauty%20Studio" target="_blank" rel="noopener noreferrer">Dúvidas pelo WhatsApp</a>
+    </footer>
+
+    <script src="api.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+        let notaSelecionada = 0;
+        let previewUrl = null;
+
+        function formatarData(valor) {
+            const data = new Date(valor);
+            return Number.isNaN(data.getTime()) ? '' : data.toLocaleDateString('pt-BR');
+        }
+
+        async function carregarAvaliacoes() {
+            const resultado = await window.apiRequest('reviews');
+            $('media-avaliacao').textContent = resultado.total
+                ? Number(resultado.average).toFixed(1) + ' ★'
+                : '—';
+            $('total-avaliacao').textContent = resultado.total
+                ? `Baseada em ${resultado.total} ${resultado.total === 1 ? 'avaliação' : 'avaliações'}`
+                : 'Ainda não há avaliações publicadas.';
+
+            const lista = $('review-list');
+            lista.replaceChildren();
+            if (!resultado.reviews.length) return;
+
+            resultado.reviews.forEach(avaliacao => {
+                const item = document.createElement('article');
+                item.className = 'review-item';
+                const cabecalho = document.createElement('div');
+                cabecalho.className = 'review-header';
+                const autora = document.createElement('strong');
+                autora.textContent = avaliacao.customer_name;
+                const nota = document.createElement('span');
+                nota.className = 'review-rating';
+                nota.textContent = '★'.repeat(avaliacao.rating) + '☆'.repeat(5 - avaliacao.rating);
+                nota.setAttribute('aria-label', `${avaliacao.rating} de 5 estrelas`);
+                cabecalho.append(autora, nota);
+
+                const comentario = document.createElement('p');
+                comentario.className = 'review-comment';
+                comentario.textContent = avaliacao.comment || 'Sem comentário informado.';
+                item.append(cabecalho, comentario);
+                if (avaliacao.has_photo) {
+                    const foto = document.createElement('img');
+                    foto.className = 'review-photo';
+                    foto.alt = `Foto enviada por ${avaliacao.customer_name}`;
+                    foto.loading = 'lazy';
+                    foto.src = window.apiUrl(`reviews/${encodeURIComponent(avaliacao.id)}/photo`);
+                    item.append(foto);
+                }
+                const data = formatarData(avaliacao.created_at);
+                if (data) {
+                    const publicado = document.createElement('small');
+                    publicado.textContent = `Publicado em ${data}`;
+                    item.append(publicado);
+                }
+                lista.append(item);
+            });
+        }
+
+        document.querySelectorAll('.estrela').forEach(botao => {
+            botao.onclick = () => {
+                notaSelecionada = Number(botao.dataset.nota);
+                document.querySelectorAll('.estrela').forEach(item =>
+                    item.setAttribute('aria-pressed', Number(item.dataset.nota) <= notaSelecionada ? 'true' : 'false')
+                );
+            };
+        });
+
+        $('review-photo').onchange = () => {
+            const arquivo = $('review-photo').files[0];
+            const previa = $('review-photo-preview');
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+            previa.hidden = true;
+            previa.removeAttribute('src');
+            if (!arquivo) return;
+            if (arquivo.size > 5 * 1024 * 1024) {
+                $('review-photo').value = '';
+                $('avaliacao-msg').textContent = 'A foto deve ter no máximo 5 MB.';
+                return;
+            }
+            previewUrl = URL.createObjectURL(arquivo);
+            previa.src = previewUrl;
+            previa.hidden = false;
+        };
+
+        $('review-form').onsubmit = async evento => {
+            evento.preventDefault();
+            if (!notaSelecionada) {
+                $('avaliacao-msg').textContent = 'Selecione uma nota de 1 a 5 estrelas.';
+                return;
+            }
+
+            const botao = $('enviar-avaliacao');
+            botao.disabled = true;
+            try {
+                const dados = new FormData();
+                dados.append('name', $('review-name').value.trim());
+                dados.append('rating', String(notaSelecionada));
+                dados.append('comment', $('comment').value.trim());
+                const foto = $('review-photo').files[0];
+                if (foto) dados.append('photo', foto);
+                await window.apiRequest('reviews', {
+                    method: 'POST',
+                    body: dados
+                });
+                $('review-form').reset();
+                notaSelecionada = 0;
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+                $('review-photo-preview').hidden = true;
+                $('review-photo-preview').removeAttribute('src');
+                document.querySelectorAll('.estrela').forEach(item => item.setAttribute('aria-pressed', 'false'));
+                $('avaliacao-msg').textContent = 'Avaliação enviada. Ela ficará visível após aprovação pelo studio. Obrigada!';
+            } catch (error) {
+                $('avaliacao-msg').textContent = error.message;
+            } finally {
+                botao.disabled = false;
+            }
+        };
+
+        carregarAvaliacoes().catch(error => {
+            $('reviews-message').textContent = `Não foi possível carregar avaliações: ${error.message}`;
+        });
+    </script>
+</body>
+
+</html>

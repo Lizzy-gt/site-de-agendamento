@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Procedimentos - Heloisa Beauty Studio</title>
+    <meta name="api-base-url" content="http://localhost:3000/api">
+    <link rel="icon" type="image/png" href="assets/logo-heloisa.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Inter:wght@400;500;600&family=Space+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0 }
+        :root {
+            --bg: #fdfdfd;
+            --card: #fff;
+            --ink: #111;
+            --mut: #626262;
+            --line: #e3e3e3;
+            --btn: #111;
+            --on: #fff;
+            color-scheme: light;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom)
+        }
+        body { font: 14px/1.6 Inter, sans-serif; background: var(--bg); color: var(--ink) }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 500; line-height: 1.2 }
+        h1 { font-size: clamp(28px, 4.5vw, 46px) }
+        h3 { font-size: 16px }
+        p, small { color: var(--mut) }
+        a { color: inherit; text-decoration: none }
+        header, footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px max(20px, calc(50% - 540px));
+            border-bottom: 1px solid var(--line);
+            flex-wrap: wrap
+        }
+        header { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 2 }
+        .logo img { width: 150px; height: 54px; object-fit: contain; display: block }
+        nav, .row { display: flex; gap: 20px; flex-wrap: wrap; align-items: center }
+        .btn { display: inline-block; font: 500 13px Inter, sans-serif; border: 1px solid var(--line); background: var(--card); padding: 9px 16px }
+        .btn.k { background: var(--btn); color: var(--on); border-color: var(--btn) }
+        main { max-width: 1120px; margin: 0 auto; padding: 48px 20px }
+        main > p { margin: 10px 0 24px }
+        .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+        .box { border: 1px solid var(--line); background: var(--card); padding: 16px }
+        .sp { display: flex; justify-content: space-between; gap: 10px; align-items: center }
+        .category { font: 12px 'Space Mono', monospace; margin-top: 10px }
+        .description { min-height: 66px; margin: 8px 0 }
+        .notice { margin: 16px 0 24px; padding: 12px; border-left: 3px solid var(--ink); background: #f5f5f5 }
+        .preparation { margin-top: 32px }
+        .preparation h2 { margin-bottom: 12px }
+        .procedure-image { display: block; width: 80%; aspect-ratio: 3 / 4; object-fit: cover; margin: 0 auto 12px }
+        .service-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 8px }
+        #servicos-status { margin-top: 12px }
+        footer { border-top: 1px solid var(--line); border-bottom: 0; font: 12px 'Space Mono', monospace }
+        @media(max-width:760px) {
+            nav { display: none }
+            main { padding-top: 32px }
+            .sp { align-items: flex-start }
+            .cards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+        }
+        @media(max-width:520px) {
+            .cards { grid-template-columns: 1fr }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a class="logo" href="Heloisa%20Beauty%20Studio.html" aria-label="Heloisa Beauty Studio">
+            <img src="assets/logo-heloisa.png" alt="Heloisa Beauty Studio">
+        </a>
+        <nav class="row" style="gap:28px">
+            <a href="Heloisa%20Beauty%20Studio.html">Início</a>
+            <a href="procedimentos.html" aria-current="page">Procedimentos</a>
+            <a href="Heloisa%20Beauty%20Studio.html#studio">O Studio</a>
+            <a href="avaliacoes.html">Avaliações</a>
+            <a href="agendamento.html">Agendamento</a>
+            <a href="administracao.html" target="_blank" rel="noopener">Administração</a>
+        </nav>
+        <a class="btn k" href="agendamento.html">Agendar horário</a>
+    </header>
+
+    <main>
+        <h1>Menu de procedimentos</h1>
+        <p>Conheça os procedimentos e encontre a opção ideal para você.</p>
+        <aside class="notice" role="note">
+            A retirada do buço, quando solicitada junto com qualquer procedimento, é cobrada à parte:
+            <strong>R$ 5,00</strong>.
+        </aside>
+        <div class="cards" id="cards"></div>
+        <p id="servicos-status" role="status" aria-live="polite"></p>
+        <section class="preparation" aria-labelledby="preparation-title">
+            <h2 id="preparation-title">No dia do procedimento</h2>
+            <div class="cards">
+                <article class="box"><h3>Venha sem maquiagem</h3></article>
+                <article class="box"><h3>Evite usar o celular</h3></article>
+                <article class="box"><h3>Venha com roupa confortável</h3></article>
+                <article class="box"><h3>Não traga acompanhantes</h3></article>
+                <article class="box"><h3>Venha sem pressa</h3></article>
+                <article class="box"><h3>Dedique este tempo para você</h3></article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>HB · Cílios &amp; Sobrancelhas, Jardim das Nações, Salto</span>
+        <a href="https://ig.me/m/he.beautystudio" target="_blank" rel="noopener noreferrer">Enviar DM no Instagram</a>
+        <a href="https://wa.me/5511972400415?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20os%20atendimentos%20do%20Heloisa%20Beauty%20Studio"
+            target="_blank" rel="noopener noreferrer">Dúvidas pelo WhatsApp</a>
+    </footer>
+
+    <script src="api.js"></script>
+    <script>
+        const imagensPorProcedimento = {
+            'Volume Egípcio': { src: 'assets/procedimentos/volume-egipcio.png', alt: 'Alongamento de cílios Volume Egípcio' },
+            'Volume Brasileiro': { src: 'assets/procedimentos/volume-brasileiro.png', alt: 'Alongamento de cílios Volume Brasileiro' },
+            'Design Personalizado': { src: 'assets/procedimentos/design-personalizado.png', alt: 'Design personalizado de sobrancelhas' },
+            'Design Personalizado com Henna': { src: 'assets/procedimentos/design-personalizado-com-henna.png', alt: 'Sobrancelhas com design personalizado e henna' },
+            'Brow Lamination': { src: 'assets/procedimentos/brow-lamination.png', alt: 'Sobrancelhas com Brow Lamination' }
+        };
+        let servicosVisiveis = [
+            ['Cílios', 'Volume Brasileiro', '1h30', 'Técnica exclusiva que entrega um olhar marcante e volumoso, com fios leves e bem distribuídos, valorizando a beleza natural dos seus olhos.'],
+            ['Cílios', 'Volume Egípcio', '1h30', 'Técnica que alonga o olhar com efeito lifting, criando um olhar mais puxado e sedutor, ideal para quem busca um visual moderno e impactante.'],
+            ['Sobrancelhas', 'Design Personalizado', '1h30', 'Técnica exclusiva e personalizada, respeitando o formato do rosto. Remoção dos pelos com cera e/ou pinça, conforme sua preferência.'],
+            ['Sobrancelhas', 'Design Personalizado com Henna', '1h30', 'Design personalizado com aplicação de henna, respeitando o formato do rosto e proporcionando mais definição e preenchimento às sobrancelhas, sem perder a naturalidade.'],
+            ['Sobrancelhas', 'Brow Lamination', '1h30', 'Técnica que alinha e modela os fios, proporcionando sobrancelhas mais definidas, volumosas e harmoniosas, respeitando sua naturalidade.']
+        ];
+        const $ = id => document.getElementById(id);
+        const escaparHTML = valor => String(valor).replace(/[&<>"']/g, caractere => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[caractere]);
+        const linkAgendamento = serviceId => serviceId ? 'agendamento.html?serviceId=' + encodeURIComponent(serviceId) : 'agendamento.html';
+
+        function desenharProcedimentos() {
+            $('cards').innerHTML = servicosVisiveis.map(servico => {
+                const imagem = imagensPorProcedimento[servico[1]];
+                return `<article class="box">
+                    ${imagem ? `<img class="procedure-image" src="${escaparHTML(imagem.src)}" alt="${escaparHTML(imagem.alt)}">` : ''}
+                    <div class="sp"><h2>${escaparHTML(servico[1])}</h2></div>
+                    <p class="category">Prazo estimado: ${escaparHTML(servico[2])}</p>
+                    <p class="category">${escaparHTML(servico[0])}</p>
+                    <p class="description">${escaparHTML(servico[3])}</p>
+                    <div class="service-footer"><a class="btn k" href="${linkAgendamento(servico[4])}">Selecionar</a></div>
+                </article>`;
+            }).join('');
+        }
+
+        async function carregarProcedimentos() {
+            const servicos = await window.apiRequest('services');
+            const descricoes = new Map(servicosVisiveis.map(servico => [servico[1], servico[3]]));
+            servicosVisiveis = servicos.map(servico => {
+                return [
+                    servico.category,
+                    servico.name,
+                    '1h30',
+                    descricoes.get(servico.name) || '',
+                    servico.id
+                ];
+            });
+            desenharProcedimentos();
+            $('servicos-status').textContent = '';
+        }
+
+        desenharProcedimentos();
+        carregarProcedimentos().catch(error => {
+            $('servicos-status').textContent = 'Não foi possível carregar os procedimentos: ' + error.message;
+        });
+    </script>
+</body>
+
+</html>
