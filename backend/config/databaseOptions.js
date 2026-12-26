@@ -47,10 +47,14 @@ function createDatabaseOptions(env = process.env, backendRoot = path.resolve(__d
 
     const caValue = env.DB_SSL_CA.trim();
     const isInlinePem = caValue.startsWith('-----BEGIN');
+    // Provedores com certificado público (TiDB Cloud, PlanetScale etc.) usam as CAs embutidas no Node.
+    const usesSystemCertificates = caValue.toLowerCase() === 'system';
 
     let ca;
     try {
-        if (isInlinePem) {
+        if (usesSystemCertificates) {
+            ca = Buffer.from(tls.rootCertificates.join('\n'), 'utf8');
+        } else if (isInlinePem) {
             ca = Buffer.from(caValue.replace(/\\n/g, '\n'), 'utf8');
         } else {
             const caPath = path.isAbsolute(caValue) ? caValue : path.resolve(backendRoot, caValue);
