@@ -1,6 +1,6 @@
 # API do Heloisa Beauty Studio
 
-API Node.js + MySQL. O site público e a página administrativa ficam em `../frontend`; imagens em `../frontend/assets`. Use o esquema em `../database.sql` antes de iniciar.
+API Node.js + MySQL. O site público e a página administrativa ficam em `public/` (página inicial em `public/index.html`); imagens em `public/assets`. Use o esquema em `../database.sql` antes de iniciar.
 
 ## Estrutura MVC
 
@@ -9,7 +9,9 @@ API Node.js + MySQL. O site público e a página administrativa ficam em `../fro
 - `routes/`: definição e associação de endpoints.
 - `middleware/`: autenticação Bearer e tratamento de erros.
 - `config/`: conexão de banco e regras fixas de agendamento.
-- `server.js`: inicialização do servidor.
+- `app.js`: aplicação Express (entrada da função na Vercel).
+- `server.js`: servidor local que publica `public/` e a API na mesma porta.
+- `public/`: site estático, servido pela CDN da Vercel.
 
 ## Configuração
 
@@ -19,12 +21,16 @@ API Node.js + MySQL. O site público e a página administrativa ficam em `../fro
    `DB_SSL=true` e `DB_SSL_CA` são obrigatórios. Caminhos relativos de `DB_SSL_CA` são resolvidos a partir da pasta `backend`.
    Use `DB_SSL_MODE=VERIFY_IDENTITY` normalmente; ele valida CA e hostname. `VERIFY_CA` é aceito somente para loopback local, mantém TLS e valida a CA, mas não confirma a identidade do servidor. Não use esse modo para conexões remotas.
    Com `VERIFY_IDENTITY`, `DB_HOST` precisa ser um hostname presente no certificado; endereços IP são recusados para não ignorar a verificação de identidade.
-4. Configure `FRONTEND_ORIGIN` com a origem exata onde o conteúdo da pasta `frontend` está publicado.
-5. Publique a API e atualize a meta `api-base-url` nos dois HTML da pasta `frontend` para a URL pública da API terminando em `/api`. Em desenvolvimento, ela aponta para `http://localhost:3000/api`.
+4. O site e a API rodam na mesma origem e os HTML usam `api-base-url` = `/api`. `FRONTEND_ORIGIN` é opcional e só é necessário para liberar uma origem adicional (por exemplo, um domínio diferente do que serve a API).
+5. `DB_SSL_CA` aceita um caminho (relativo à pasta `backend`) ou o próprio conteúdo PEM do certificado.
 6. Gere um segredo aleatório de pelo menos 32 caracteres para `JWT_SECRET`.
 7. Preencha `ADMIN_INITIAL_USERNAME` e `ADMIN_INITIAL_PASSWORD` temporariamente e rode `npm run create-admin`.
 8. Remova os valores `ADMIN_INITIAL_*` do `.env` após criar a conta.
-9. Inicie com `npm start`. Em `NODE_ENV=development`, o comando inicia a API e também publica a pasta `frontend` na origem definida em `FRONTEND_ORIGIN`. Com a configuração padrão, abra `http://localhost:5500/` (não abra o HTML diretamente como `file://`).
+9. Inicie com `npm start` e abra `http://localhost:3000/` (não abra o HTML diretamente como `file://`).
+
+## Publicação na Vercel
+
+O projeto usa Root Directory `backend` e framework Express. A Vercel serve `public/` pela CDN e executa `app.js` como função. Como não há processo contínuo, a conclusão automática dos atendimentos vencidos roda sob demanda nas requisições da API (no máximo uma vez por minuto por instância). As variáveis do banco devem apontar para um MySQL acessível pela internet.
 
 O arquivo `database.sql` cria o banco e as tabelas, mas não cria o usuário de conexão do MySQL. Depois de executar esse arquivo como administrador do MySQL, crie ou redefina o usuário da API no MySQL Workbench e use a mesma senha em `DB_PASSWORD`:
 

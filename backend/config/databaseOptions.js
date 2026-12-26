@@ -4,6 +4,9 @@ const net = require('node:net');
 const path = require('node:path');
 const tls = require('node:tls');
 
+// Referência estática para que o empacotamento da função na Vercel inclua a pasta certs.
+const bundledCertsDirectory = path.join(__dirname, '..', 'certs');
+
 function createDatabaseOptions(env = process.env, backendRoot = path.resolve(__dirname, '..')) {
     const required = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
     const missing = required.filter(name => !env[name] || !env[name].trim());
@@ -42,17 +45,24 @@ function createDatabaseOptions(env = process.env, backendRoot = path.resolve(__d
         throw new Error('DB_PORT deve ser um número entre 1 e 65535.');
     }
 
-    const caPath = path.isAbsolute(env.DB_SSL_CA)
-        ? env.DB_SSL_CA
-        : path.resolve(backendRoot, env.DB_SSL_CA);
+    const caValue = env.DB_SSL_CA.trim();
+    const isInlinePem = caValue.startsWith('-----BEGIN');
+    // Provedores com certificado público (TiDB Cloud, PlanetScale etc.) usam as CAs embutidas no Node.
+    const usesSystemCertificates = caValue.toLowerCase() === 'system';
 
     let ca;
     try {
-        if (!fs.existsSync(caPath) || !fs.statSync(caPath).isFile()) {
-            throw new Error();
+        if (usesSystemCertificates) {
+            ca = Buffer.from(tls.rootCertificates.join('\n'), 'utf8');
+        } else if (isInlinePem) {
+            ca = Buffer.from(caValue.replace(/\\n/g, '\n'), 'utf8');
+        } else {
+            const caPath = path.isAbsolute(caValue) ? caValue : path.resolve(backendRoot, caValue);
+            if (!fs.existsSync(caPath) || !fs.statSync(caPath).isFile()) {
+                throw new Error();
+            }
+            ca = fs.readFileSync(caPath);
         }
-
-        ca = fs.readFileSync(caPath);
         if (!ca.length) {
             throw new Error();
         }
@@ -74,7 +84,7 @@ function createDatabaseOptions(env = process.env, backendRoot = path.resolve(__d
 
         tls.createSecureContext({ ca });
     } catch {
-        throw new Error('DB_SSL_CA deve apontar para um arquivo CA PEM existente, legível e válido.');
+        throw new Error('DB_SSL_CA deve conter um certificado CA PEM válido ou apontar para um arquivo CA PEM existente e legível.');
     }
 
     return {

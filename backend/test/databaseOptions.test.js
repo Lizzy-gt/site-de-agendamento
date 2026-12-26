@@ -41,6 +41,17 @@ test('loads a relative CA and enables certificate and hostname validation', () =
     }
 });
 
+test('uses the Node.js public root certificates when DB_SSL_CA=system', () => {
+    const env = validEnvironment();
+    env.DB_HOST = 'gateway01.ap-northeast-1.prod.aws.tidbcloud.com';
+    env.DB_SSL_CA = 'system';
+
+    const options = createDatabaseOptions(env);
+    assert.equal(options.ssl.ca.toString('utf8'), tls.rootCertificates.join('\n'));
+    assert.equal(options.ssl.rejectUnauthorized, true);
+    assert.equal(options.ssl.verifyIdentity, true);
+});
+
 test('rejects disabled TLS and missing CA configuration', () => {
     const root = createFixture();
 
